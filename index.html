@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>得 — Bổ ngữ trạng thái</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#8B1E28;
+    --primary-dark:#6B151F;
+    --bg-soft:#FBEAE6;
+    --bg-page:#FDF6F3;
+    --card:#FFFFFF;
+    --gold:#D9A875;
+    --text:#3A2020;
+    --text-soft:#7A5C55;
+    --correct:#3F8F5F;
+    --correct-bg:#E7F5EC;
+    --wrong:#C0392B;
+    --wrong-bg:#FBEAE6;
+    --radius:16px;
+    --shadow:0 4px 18px rgba(139,30,40,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Be Vietnam Pro', sans-serif;
+    background:var(--bg-page);
+    color:var(--text);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .zh{ font-family:'Noto Sans SC', sans-serif; }
+  .app{ max-width:760px; margin:0 auto; padding:0 0 60px; }
+
+  /* Header */
+  header.topbar{
+    background:linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color:#fff;
+    padding:28px 20px 24px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .brand-badge{
+    width:56px; height:56px; min-width:56px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,0.6);
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px; font-weight:700;
+    font-family:'Noto Sans SC', sans-serif;
+  }
+  .brand-text h1{
+    margin:0; font-family:'Quicksand', sans-serif; font-weight:700;
+    font-size:20px; letter-spacing:0.3px;
+  }
+  .brand-text p{ margin:4px 0 0; font-size:13px; opacity:0.85; }
+
+  /* Mode tabs */
+  .mode-tabs{
+    display:flex; gap:8px; padding:16px 20px 0;
+  }
+  .tab-btn{
+    flex:1; padding:12px 10px; border:none; border-radius:12px;
+    background:var(--bg-soft); color:var(--primary-dark);
+    font-family:'Quicksand', sans-serif; font-weight:700; font-size:15px;
+    cursor:pointer; transition:all .15s ease;
+  }
+  .tab-btn.active{ background:var(--primary); color:#fff; box-shadow:var(--shadow); }
+
+  main{ padding:16px 20px 0; }
+
+  .hint-box{
+    background:var(--bg-soft); border-left:4px solid var(--gold);
+    padding:10px 14px; border-radius:8px; font-size:13.5px; color:var(--text-soft);
+    margin-bottom:16px;
+  }
+
+  /* Question cards */
+  .q-card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:18px 18px 16px; margin-bottom:16px;
+  }
+  .q-index{
+    display:inline-block; font-size:12px; font-weight:700; color:#fff;
+    background:var(--primary); padding:3px 10px; border-radius:20px; margin-bottom:10px;
+  }
+  .q-prompt{ font-size:17px; font-weight:600; margin-bottom:14px; line-height:1.6; }
+  .q-prompt .zh{ font-size:19px; }
+
+  .options{ display:flex; flex-direction:column; gap:9px; }
+  .opt-btn{
+    text-align:left; padding:12px 14px; border-radius:12px; border:1.6px solid #E8D3CD;
+    background:#fff; font-size:15.5px; cursor:pointer; display:flex; gap:10px; align-items:center;
+    font-family:'Be Vietnam Pro', sans-serif; color:var(--text);
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .opt-btn:hover{ border-color:var(--primary); }
+  .opt-letter{
+    width:26px; height:26px; min-width:26px; border-radius:50%; background:var(--bg-soft);
+    color:var(--primary-dark); font-weight:700; font-size:13px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .opt-btn.correct{ background:var(--correct-bg); border-color:var(--correct); }
+  .opt-btn.correct .opt-letter{ background:var(--correct); color:#fff; }
+  .opt-btn.wrong{ background:var(--wrong-bg); border-color:var(--wrong); }
+  .opt-btn.wrong .opt-letter{ background:var(--wrong); color:#fff; }
+  .opt-btn[disabled]{ cursor:default; }
+
+  .feedback{
+    margin-top:12px; padding:10px 14px; border-radius:10px; font-size:14px; line-height:1.5; display:none;
+  }
+  .feedback.show{ display:block; }
+  .feedback.ok{ background:var(--correct-bg); color:var(--correct); }
+  .feedback.no{ background:var(--wrong-bg); color:var(--wrong); }
+
+  /* Order/drag question */
+  .order-bank{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; min-height:44px; }
+  .order-slot-row{
+    display:flex; flex-wrap:wrap; gap:8px; padding:12px; min-height:52px;
+    background:var(--bg-soft); border-radius:12px; border:1.6px dashed var(--gold); margin-bottom:10px;
+  }
+  .word-chip{
+    padding:9px 14px; border-radius:10px; background:#fff; border:1.6px solid var(--gold);
+    font-size:16px; cursor:pointer; font-family:'Noto Sans SC', sans-serif; color:var(--text);
+    user-select:none;
+  }
+  .word-chip.placed{ background:var(--primary); color:#fff; border-color:var(--primary); }
+  .order-actions{ display:flex; gap:10px; margin-top:4px; }
+  .btn-secondary{
+    padding:8px 14px; border-radius:10px; border:1.5px solid var(--primary); background:#fff;
+    color:var(--primary); font-weight:600; font-size:13.5px; cursor:pointer;
+  }
+  .btn-primary{
+    padding:10px 18px; border-radius:10px; border:none; background:var(--primary);
+    color:#fff; font-weight:700; font-size:14.5px; cursor:pointer;
+  }
+  .btn-primary:disabled{ opacity:0.5; cursor:default; }
+
+  /* Test mode */
+  #testIntro{ text-align:center; padding:30px 10px; }
+  #testIntro p{ color:var(--text-soft); font-size:15px; margin-bottom:18px; }
+  .q-num-badge{ background:var(--bg-soft); color:var(--primary-dark); }
+
+  #submitTestBtn{ width:100%; margin:6px 0 20px; padding:14px; font-size:16px; }
+
+  .result-card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:22px; text-align:center; margin-bottom:18px;
+  }
+  .result-score{ font-family:'Quicksand', sans-serif; font-size:42px; font-weight:700; color:var(--primary); }
+  .result-sub{ color:var(--text-soft); font-size:14px; margin-top:4px; }
+
+  .explain-card{ border-left:4px solid var(--wrong); }
+  .explain-card.right-answer{ border-left:4px solid var(--correct); }
+  .explain-text{ font-size:13.5px; color:var(--text-soft); margin-top:8px; line-height:1.6; }
+
+  @media (max-width:480px){
+    .brand-text h1{ font-size:17px; }
+    .q-prompt{ font-size:16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand-badge zh">友</div>
+    <div class="brand-text">
+      <h1 id="topicTitle">得 — Bổ ngữ trạng thái</h1>
+      <p>Ôn luyện ngữ pháp tiếng Trung · Ms Nhung</p>
+    </div>
+  </header>
+
+  <nav class="mode-tabs">
+    <button class="tab-btn active" data-mode="practice" onclick="switchMode('practice')">Luyện tập</button>
+    <button class="tab-btn" data-mode="test" onclick="switchMode('test')">Kiểm tra</button>
+  </nav>
+
+  <main>
+    <!-- PRACTICE MODE -->
+    <section id="practiceMode">
+      <div class="hint-box">Chạm chọn các từ theo đúng thứ tự để tạo thành câu. Kết quả hiện ngay sau khi bạn bấm "Kiểm tra".</div>
+      <div id="practiceQuestions"></div>
+    </section>
+
+    <!-- TEST MODE -->
+    <section id="testMode" hidden>
+      <div id="testIntro">
+        <p>Bài kiểm tra gồm 15 câu. Làm hết rồi bấm "Nộp bài" để xem điểm và giải thích.</p>
+        <button class="btn-primary" onclick="startTest()">Bắt đầu làm bài</button>
+      </div>
+      <div id="testQuestions" hidden></div>
+      <button class="btn-primary" id="submitTestBtn" hidden onclick="submitTest()">Nộp bài</button>
+      <div id="testResult" hidden></div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ============ DỮ LIỆU CÂU HỎI — Chủ điểm: 得 (bổ ngữ trạng thái) ============
+   Toàn bộ câu là dạng sắp xếp câu (order). Mỗi câu ở đây chỉ có 1 cách sắp
+   xếp đúng duy nhất (bộ token đã cho cố định vị trí động từ lặp lại/tân ngữ),
+   nên dùng field `answers` với 1 phần tử cho mỗi câu. */
+const QUESTIONS = [
+  // ---- Mức 1 (nội bộ, không hiện trên HTML) ----
+  {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['他','说','得','很好'],
+   answers:[['他','说','得','很好']],
+   explain:'Không tân ngữ: Chủ ngữ + Động từ + 得 + Bổ ngữ. 他说得很好 = Anh ấy nói rất hay.'},
+  {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['他','写','作业','写','得','很快'],
+   answers:[['他','写','作业','写','得','很快']],
+   explain:'Có tân ngữ (作业) nên phải lặp lại động từ 写 trước 得. 他写作业写得很快 = Anh ấy làm bài tập rất nhanh.'},
+  {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['我','写','得','不好'],
+   answers:[['我','写','得','不好']],
+   explain:'Phủ định: 不 đặt sau 得, trước bổ ngữ. 我写得不好 = Tôi viết không đẹp.'},
+  {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['你','说','得','好','吗'],
+   answers:[['你','说','得','好','吗']],
+   explain:'Câu hỏi dùng 吗 ở cuối câu. 你说得好吗 = Bạn nói có hay không?'},
+  {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['他','写','得','怎么样'],
+   answers:[['他','写','得','怎么样']],
+   explain:'Câu hỏi dùng 怎么样 thay cho bổ ngữ. 他写得怎么样 = Anh ấy viết thế nào?'},
+
+  // ---- Mức 2 (nội bộ, không hiện trên HTML) — đổi từ vựng ----
+  {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['他','跑步','跑','得','很快'],
+   answers:[['他','跑步','跑','得','很快']],
+   explain:'跑步 là động từ ly hợp (跑+步), phải lặp lại 跑 trước 得. 他跑步跑得很快 = Anh ấy chạy bộ rất nhanh.'},
+  {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['她','打','篮球','打','得','不错'],
+   answers:[['她','打','篮球','打','得','不错']],
+   explain:'Có tân ngữ (篮球) nên lặp lại động từ 打 trước 得. 她打篮球打得不错 = Cô ấy chơi bóng rổ khá giỏi.'},
+  {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['他','游泳','游','得','不快'],
+   answers:[['他','游泳','游','得','不快']],
+   explain:'Phủ định với động từ ly hợp 游泳: 他游泳游得不快 = Anh ấy bơi không nhanh.'},
+  {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['你','打','篮球','打','得','好','吗'],
+   answers:[['你','打','篮球','打','得','好','吗']],
+   explain:'Câu hỏi dùng 吗, có tân ngữ nên lặp lại động từ 打. 你打篮球打得好吗 = Bạn chơi bóng rổ có giỏi không?'},
+  {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['她','游泳','游','得','怎么样'],
+   answers:[['她','游泳','游','得','怎么样']],
+   explain:'Câu hỏi dùng 怎么样 với động từ ly hợp 游泳. 她游泳游得怎么样 = Cô ấy bơi thế nào?'},
+
+  // ---- Mức 3 (nội bộ, không hiện trên HTML) — thêm phó từ/từ nâng cao nhẹ ----
+  {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['他','说','得','真好'],
+   answers:[['他','说','得','真好']],
+   explain:'真 (thật) thay cho 很 làm bổ ngữ mạnh hơn. 他说得真好 = Anh ấy nói thật hay.'},
+  {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['她','打','篮球','打','得','也','不错'],
+   answers:[['她','打','篮球','打','得','也','不错']],
+   explain:'也 (cũng) đặt ngay sau 得, trước bổ ngữ. 她打篮球打得也不错 = Cô ấy chơi bóng rổ cũng khá giỏi.'},
+  {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['他','打','篮球','打','得','不','太','好'],
+   answers:[['他','打','篮球','打','得','不','太','好']],
+   explain:'不太 + tính từ = "không...lắm". 他打篮球打得不太好 = Anh ấy chơi bóng rổ không giỏi lắm.'},
+  {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['你们','都','写','得','好','吗'],
+   answers:[['你们','都','写','得','好','吗']],
+   explain:'都 (đều) chỉ chủ ngữ số nhiều, đặt trước động từ. 你们都写得好吗 = Các bạn đều viết đẹp phải không?'},
+  {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['他','最近','游泳','游','得','怎么样'],
+   answers:[['他','最近','游泳','游','得','怎么样']],
+   explain:'最近 (gần đây) là trạng ngữ thời gian, đặt trước động từ. 他最近游泳游得怎么样 = Gần đây anh ấy bơi thế nào?'},
+];
+
+/* Chuẩn hoá & kiểm tra đáp án cho câu dạng order — hỗ trợ nhiều đáp án đúng
+   (tương thích ngược: nếu câu chỉ có field `answer` cũ thì tự bọc thành mảng 1 phần tử). */
+function getAcceptedAnswers(q){ return q.answers || [q.answer]; }
+function isOrderCorrect(placed, q){
+  return getAcceptedAnswers(q).some(a => JSON.stringify(placed) === JSON.stringify(a));
+}
+function formatAcceptedAnswers(q){
+  return getAcceptedAnswers(q).map(a => a.join(' ')).join('  /  ');
+}
+
+let testOrder = [...QUESTIONS];
+let testAnswers = {};
+
+function switchMode(mode){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+  document.getElementById('practiceMode').hidden = mode!=='practice';
+  document.getElementById('testMode').hidden = mode!=='test';
+}
+
+function renderPractice(){
+  const container = document.getElementById('practiceQuestions');
+  container.innerHTML = '';
+  const qs = QUESTIONS;
+  qs.forEach((q, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.innerHTML = `<span class="q-index">Câu ${idx+1}</span><div class="q-prompt zh">${q.prompt}</div>`;
+    if(q.type==='mcq'){
+      const optWrap = document.createElement('div');
+      optWrap.className = 'options';
+      const letters = ['A','B','C','D'];
+      q.options.forEach((opt,i)=>{
+        const btn = document.createElement('button');
+        btn.className='opt-btn';
+        btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span class="zh">${opt}</span>`;
+        btn.onclick = ()=>handlePracticeMcq(card, q, i, btn, optWrap);
+        optWrap.appendChild(btn);
+      });
+      card.appendChild(optWrap);
+      const fb = document.createElement('div');
+      fb.className='feedback';
+      card.appendChild(fb);
+    } else if(q.type==='order'){
+      card.appendChild(buildOrderWidget(q, 'practice'));
+    }
+    container.appendChild(card);
+  });
+}
+
+function handlePracticeMcq(card, q, i, btn, optWrap){
+  if(optWrap.dataset.answered) return;
+  optWrap.dataset.answered = '1';
+  [...optWrap.children].forEach((b,j)=>{
+    b.disabled = true;
+    if(j===q.answer) b.classList.add('correct');
+    else if(j===i) b.classList.add('wrong');
+  });
+  const fb = card.querySelector('.feedback');
+  fb.classList.add('show', i===q.answer ? 'ok':'no');
+  fb.textContent = (i===q.answer ? '✓ Chính xác! ' : '✗ Chưa đúng. ') + q.explain;
+}
+
+function buildOrderWidget(q, mode){
+  const wrap = document.createElement('div');
+  const slotRow = document.createElement('div');
+  slotRow.className = 'order-slot-row';
+  const bank = document.createElement('div');
+  bank.className = 'order-bank';
+  const shuffled = [...q.tokens].sort(()=>Math.random()-0.5);
+  const placed = [];
+
+  function renderBank(){
+    bank.innerHTML='';
+    shuffled.forEach((tok)=>{
+      if(placed.includes(tok) && placed.filter(t=>t===tok).length > countInSlot(tok, placed)) return;
+    });
+    const remaining = [...shuffled];
+    placed.forEach(tok=>{ const idx=remaining.indexOf(tok); if(idx>-1) remaining.splice(idx,1); });
+    remaining.forEach(tok=>{
+      const chip = document.createElement('button');
+      chip.className='word-chip zh';
+      chip.textContent = tok;
+      chip.onclick = ()=>{ placed.push(tok); renderBank(); renderSlots(); };
+      bank.appendChild(chip);
+    });
+  }
+  function countInSlot(tok, arr){ return arr.filter(t=>t===tok).length; }
+  function renderSlots(){
+    slotRow.innerHTML='';
+    if(placed.length===0){
+      slotRow.innerHTML = '<span style="color:#B08A82;font-size:13.5px;">Chạm vào các từ bên dưới theo đúng thứ tự →</span>';
+    }
+    placed.forEach((tok,i)=>{
+      const chip = document.createElement('button');
+      chip.className='word-chip placed zh';
+      chip.textContent = tok;
+      chip.onclick = ()=>{ placed.splice(i,1); renderBank(); renderSlots(); };
+      slotRow.appendChild(chip);
+    });
+  }
+  renderSlots(); renderBank();
+
+  const actions = document.createElement('div');
+  actions.className='order-actions';
+  const resetBtn = document.createElement('button');
+  resetBtn.className='btn-secondary'; resetBtn.textContent='Làm lại';
+  resetBtn.onclick=()=>{ placed.length=0; renderBank(); renderSlots(); const fb=wrap.querySelector('.feedback'); if(fb){fb.classList.remove('show','ok','no');} };
+  actions.appendChild(resetBtn);
+
+  if(mode==='practice'){
+    const checkBtn = document.createElement('button');
+    checkBtn.className='btn-primary'; checkBtn.textContent='Kiểm tra';
+    checkBtn.onclick=()=>{
+      const fb = wrap.querySelector('.feedback');
+      const correct = isOrderCorrect(placed, q);
+      fb.classList.add('show', correct?'ok':'no');
+      fb.textContent = (correct? '✓ Chính xác! ' : '✗ Chưa đúng, thứ tự đúng là: '+formatAcceptedAnswers(q)+'. ') + q.explain;
+    };
+    actions.appendChild(checkBtn);
+  }
+
+  wrap.appendChild(slotRow);
+  wrap.appendChild(bank);
+  wrap.appendChild(actions);
+  const fb = document.createElement('div');
+  fb.className='feedback';
+  wrap.appendChild(fb);
+
+  wrap._getPlaced = ()=>placed;
+  return wrap;
+}
+
+/* ---------- TEST MODE ---------- */
+function startTest(){
+  document.getElementById('testIntro').hidden = true;
+  const container = document.getElementById('testQuestions');
+  container.hidden = false;
+  container.innerHTML = '';
+  testAnswers = {};
+  testOrder.forEach((q, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.dataset.qid = idx;
+    card.innerHTML = `<span class="q-index q-num-badge">Câu ${idx+1}</span><div class="q-prompt zh">${q.prompt}</div>`;
+    if(q.type==='mcq'){
+      const optWrap = document.createElement('div');
+      optWrap.className='options';
+      const letters=['A','B','C','D'];
+      q.options.forEach((opt,i)=>{
+        const btn=document.createElement('button');
+        btn.className='opt-btn';
+        btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span class="zh">${opt}</span>`;
+        btn.onclick=()=>{
+          [...optWrap.children].forEach(b=>b.classList.remove('selected-test'));
+          btn.style.borderColor='var(--primary)';
+          [...optWrap.children].forEach(b=>{ if(b!==btn) b.style.borderColor=''; });
+          testAnswers[idx] = i;
+        };
+        optWrap.appendChild(btn);
+      });
+      card.appendChild(optWrap);
+    } else if(q.type==='order'){
+      const widget = buildOrderWidget(q, 'test');
+      card.appendChild(widget);
+      testAnswers[idx] = ()=>widget._getPlaced();
+    }
+    container.appendChild(card);
+  });
+  document.getElementById('submitTestBtn').hidden = false;
+}
+
+function submitTest(){
+  let correctCount = 0;
+  const resultDetails = [];
+  testOrder.forEach((q, idx)=>{
+    let userAns = testAnswers[idx];
+    let isCorrect = false;
+    let userText = '(chưa trả lời)';
+    if(q.type==='mcq'){
+      isCorrect = userAns === q.answer;
+      userText = userAns!==undefined ? q.options[userAns] : '(chưa trả lời)';
+    } else if(q.type==='order'){
+      const placed = typeof userAns==='function' ? userAns() : [];
+      isCorrect = isOrderCorrect(placed, q);
+      userText = placed.length? placed.join(' ') : '(chưa trả lời)';
+    }
+    if(isCorrect) correctCount++;
+    resultDetails.push({q, isCorrect, userText});
+  });
+
+  document.getElementById('testQuestions').hidden = true;
+  document.getElementById('submitTestBtn').hidden = true;
+  const resultBox = document.getElementById('testResult');
+  resultBox.hidden = false;
+  resultBox.innerHTML = '';
+
+  const summary = document.createElement('div');
+  summary.className='result-card';
+  summary.innerHTML = `<div class="result-score">${correctCount}/${testOrder.length}</div>
+    <div class="result-sub">Số câu trả lời đúng</div>`;
+  resultBox.appendChild(summary);
+
+  resultDetails.forEach((r, idx)=>{
+    if(r.isCorrect) return; // chỉ hiện giải thích cho câu sai
+    const card = document.createElement('div');
+    card.className='q-card explain-card';
+    card.innerHTML = `<span class="q-index">Câu ${idx+1} — chưa đúng</span>
+      <div class="q-prompt zh">${r.q.prompt}</div>
+      <div class="explain-text">Bạn trả lời: <span class="zh">${r.userText}</span><br>
+      Đáp án đúng: <span class="zh">${r.q.type==='mcq' ? r.q.options[r.q.answer] : formatAcceptedAnswers(r.q)}</span><br>
+      ${r.q.explain}</div>`;
+    resultBox.appendChild(card);
+  });
+
+  const retryBtn = document.createElement('button');
+  retryBtn.className='btn-primary';
+  retryBtn.style.width='100%';
+  retryBtn.textContent='Làm lại bài kiểm tra';
+  retryBtn.onclick = ()=>{
+    document.getElementById('testIntro').hidden=false;
+    document.getElementById('testQuestions').hidden=true;
+    resultBox.hidden = true;
+  };
+  resultBox.appendChild(retryBtn);
+}
+
+renderPractice();
+</script>
+</body>
+</html>
