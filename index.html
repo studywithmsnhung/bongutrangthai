@@ -253,9 +253,9 @@ const QUESTIONS = [
    answers:[['他','说','得','真好']],
    explain:'真 (thật) thay cho 很 làm bổ ngữ mạnh hơn. 他说得真好 = Anh ấy nói thật hay.'},
   {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
-   tokens:['她','打','篮球','打','得','也','不错'],
-   answers:[['她','打','篮球','打','得','也','不错']],
-   explain:'也 (cũng) đặt ngay sau 得, trước bổ ngữ. 她打篮球打得也不错 = Cô ấy chơi bóng rổ cũng khá giỏi.'},
+   tokens:['留学生','打','篮球','打','得','不错'],
+   answers:[['留学生','打','篮球','打','得','不错']],
+   explain:'留学生 (du học sinh) là từ vựng nâng cao hơn làm chủ ngữ; có tân ngữ (篮球) nên vẫn lặp lại động từ 打 trước 得. 留学生打篮球打得不错 = Du học sinh chơi bóng rổ khá giỏi.'},
   {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
    tokens:['他','打','篮球','打','得','不','太','好'],
    answers:[['他','打','篮球','打','得','不','太','好']],
@@ -266,8 +266,8 @@ const QUESTIONS = [
    explain:'都 (đều) chỉ chủ ngữ số nhiều, đặt trước động từ. 你们都写得好吗 = Các bạn đều viết đẹp phải không?'},
   {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
    tokens:['他','最近','游泳','游','得','怎么样'],
-   answers:[['他','最近','游泳','游','得','怎么样']],
-   explain:'最近 (gần đây) là trạng ngữ thời gian, đặt trước động từ. 他最近游泳游得怎么样 = Gần đây anh ấy bơi thế nào?'},
+   answers:[['他','最近','游泳','游','得','怎么样'],['最近','他','游泳','游','得','怎么样']],
+   explain:'最近 (gần đây) là trạng ngữ thời gian, có thể đứng sau chủ ngữ trước động từ, hoặc đứng đầu câu trước chủ ngữ: 他最近游泳游得怎么样 = 最近他游泳游得怎么样 = Gần đây anh ấy bơi thế nào?'},
 ];
 
 /* Chuẩn hoá & kiểm tra đáp án cho câu dạng order — hỗ trợ nhiều đáp án đúng
